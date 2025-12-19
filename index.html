@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>LingPro – Deutschtrainer A2</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f4f4f4;
+    }
+
+    .app {
+      max-width: 1100px;
+      margin: 24px auto;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 20px 24px 28px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      font-size: 18px; /* größere Grundschrift */
+    }
+
+    /* Kopfbereich */
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar .logo {
+      height: 64px;
+      flex-shrink: 0;
+    }
+
+    .header-center {
+      text-align: center;
+      padding-top: 8px;
+      padding-bottom: 16px;
+    }
+
+    .main-title {
+      font-size: 1.6rem;
+      font-weight: bold;
+      color: #1d3b70;
+      margin-top: 4px;
+    }
+
+    .current-title {
+      font-size: 1.2rem;
+      margin-top: 8px;
+      margin-bottom: 4px;
+      color: #333;
+    }
+
+    .header-note {
+      font-size: 0.98rem;
+      color: #555;
+      margin-bottom: 10px;
+    }
+
+    .name-row {
+      margin-top: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .name-row label {
+      font-size: 1rem;
+    }
+
+    .name-row input {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 1rem;
+      min-width: 160px;
+    }
+
+    .name-row button {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: none;
+      background: #1d3b70;
+      color: #fff;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: bold;
+    }
+
+    .name-row button:hover {
+      opacity: 0.9;
+    }
+
+    #nameStatus {
+      font-size: 0.95rem;
+      color: #1d3b70;
+    }
+
+    /* Menü */
+    .menu {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 12px 0 18px;
+    }
+
+    .menu button {
+      border: none;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      background: #e3e7f2;
+      color: #1d3b70;
+      font-size: 0.9rem;
+    }
+
+    .menu button.active {
+      background: #1d3b70;
+      color: #ffffff;
+      font-weight: bold;
+    }
+
+    /* Übungen */
+    .exercise {
+      display: none;
+    }
+
+    .exercise.active {
+      display: block;
+    }
+
+    .info {
+      background: #eef5ff;
+      border-left: 4px solid #1d3b70;
+      padding: 12px 14px;
+      border-radius: 6px;
+      margin-bottom: 16px;
+      font-size: 1rem;
+    }
+
+    .sentence {
+      margin: 6px 0;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 1.02rem; /* etwas größer für bessere Lesbarkeit */
+    }
+
+    .sentence.correct {
+      background: #c8f7c5;
+    }
+
+    .sentence.wrong {
+      background: #f7c5c5;
+    }
+
+    select {
+      margin: 0 4px;
+      padding: 4px 8px;
+      font-size: 1rem;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    /* Steuerung */
+    .controls {
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .controls button {
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: none;
+      background: #1d3b70;
+      color: #ffffff;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    .controls button.secondary {
+      background: #cccccc;
+      color: #222;
+    }
+
+    .controls button:hover {
+      opacity: 0.9;
+    }
+
+    #score {
+      font-weight: bold;
+      font-size: 1rem;
+    }
+
+    #message {
+      font-size: 0.98rem;
+      margin-top: 4px;
+      color: #444;
+    }
+
+    @media (max-width: 700px) {
+      .app { margin: 10px; padding: 14px 12px 20px; }
+      .topbar { flex-direction: row; align-items: flex-start; }
+      .main-title { font-size: 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Logo links oben -->
+    <header class="topbar">
+      <!-- Passe den Dateinamen an, falls dein Logo anders heißt -->
+      <img class="logo" src="LingPro-Logo.jpg" alt="LingPro Logo">
+    </header>
+
+    <!-- Zentrierter Kopfbereich -->
+    <div class="header-center">
+      <div class="main-title">LingPro – Deutschtrainer A2</div>
+
+      <div class="name-row">
+        <label for="nameInput">Wie heißt du?</label>
+        <input id="nameInput" type="text" placeholder="Dein Name">
+        <button type="button" id="saveNameBtn">Speichern</button>
+        <span id="nameStatus"></span>
+      </div>
+
+      <div class="current-title" id="exerciseTitle">Übung 1: „dass“ oder „das“</div>
+      <div class="header-note">
+        Wähle eine Übung, fülle die Lücken aus und klicke dann auf <b>Prüfen</b>.
+      </div>
+    </div>
+
+    <!-- Menü -->
+    <nav class="menu">
+      <button type="button" class="active" data-target="exercise1">Ü1: dass / das</button>
+      <button type="button" data-target="exercise2">Ü2: sein / haben</button>
+      <button type="button" data-target="exercise3">Ü3: Präsens – Verbformen</button>
+      <button type="button" data-target="exercise4">Ü4: Perfekt</button>
+      <button type="button" data-target="exercise5">Ü5: Präpositionen</button>
+      <button type="button" data-target="exercise6">Ü6: Relativsätze</button>
+    </nav>
+
+    <!-- ÜBUNG 1: dass / das -->
+    <section id="exercise1" class="exercise active" data-title="Übung 1: „dass“ oder „das“">
+      <div class="info">
+        Setze <b>dass</b> oder <b>das</b> ein. Achte darauf, ob es sich um eine Konjunktion (dass) oder einen Artikel/Pronomen (das) handelt.
+      </div>
+
+      <div class="sentence">1. Ich hoffe,
+        <select data-answer="dass">
+          <option value="">– wählen –</option><option value="dass">dass</option><option value="das">das</option>
+        </select>
+        du morgen Zeit hast.
+      </div>
+
+      <div class="sentence">2. Sie hat mir erzählt,
+        <select data-answer="dass">
+          <option value="">– wählen –</option><option value="dass">dass</option><option value="das">das</option>
+        </select>
+        sie eine neue Arbeit gefunden hat.
+      </div>
+
+      <div class="sentence">3. Ich glaube,
+        <select data-answer="das">
+          <option value="">– wählen –</option><option value="dass">dass</option><option value="das">das</option>
+        </select>
+        Wetter wird morgen besser.
+      </div>
+
+      <div class="sentence">4. Es ist wichtig,
+        <select data-answer="dass">
+          <option value="">– wählen –</option><option value="dass">dass</option><option value="das">das</option>
+        </select>
+        du pünktlich kommst.
+      </div>
+
+      <div class="sentence">5. Weißt du,
+        <select data-answer="dass">
+          <option value="">– wählen –</option><option value="dass">dass</option><option value="das">das</option>
+        </select>
+        wir heute keinen Unterricht haben?
+      </div>
+
+      <div class="sentence">6. Er hat vergessen,
+        <select data-answer="dass">
+          <option value="">– wählen –</option><option value="dass">dass</option><option value="das">das</option>
+        </select>
+        er seine Hausaufgaben machen sollte.
+      </div>
+
+      <div class="sentence">7. Das ist das Buch,
+        <select data-answer="das">
+          <option value="">– wählen –</option><option value="dass">dass</option><option value="das">das</option>
+        </select>
+        ich dir gestern gezeigt habe.
+      </div>
+
+      <div class="sentence">8. Ich bin sicher,
+        <select data-answer="dass">
+          <option value="">– wählen –</option><option value="dass">dass</option><option value="das">das</option>
+        </select>
+        wir die Prüfung bestehen.
+      </div>
+
+      <div class="sentence">9. Das ist etwas,
+        <select data-answer="das">
+          <option value="">– wählen –</option><option value="dass">dass</option><option value="das">das</option>
+        </select>
+        mich sehr freut.
+      </div>
+
+      <div class="sentence">10. Er sagt,
+        <select data-answer="dass">
+          <option value="">– wählen –</option><option value="dass">dass</option><option value="das">das</option>
+        </select>
+        er heute keine Zeit hat.
+      </div>
+
+      <div class="sentence">11. Das Auto,
+        <select data-answer="das">
+          <option value="">– wählen –</option><option value="dass">dass</option><option value="das">das</option>
+        </select>
+        vor der Schule steht, gehört meiner Lehrerin.
+      </div>
+
+      <div class="sentence">12. Wir wissen,
+        <select data-answer="dass">
+          <option value="">– wählen –</option><option value="dass">dass</option><option value="das">das</option>
+        </select>
+        die Aufgabe nicht einfach ist.
+      </div>
+
+      <div class="sentence">13. Sie freut sich,
+        <select data-answer="dass">
+          <option value="">– wählen –</option><option value="dass">dass</option><option value="das">das</option>
+        </select>
+        du angerufen hast.
+      </div>
+
+      <div class="sentence">14. Das ist genau das Problem,
+        <select data-answer="das">
+          <option value="">– wählen –</option><option value="dass">dass</option><option value="das">das</option>
+        </select>
+        wir gestern besprochen haben.
+      </div>
+
+      <div class="sentence">15. Ich finde,
+        <select data-answer="dass">
+          <option value="">– wählen –</option><option value="dass">dass</option><option value="das">das</option>
+        </select>
+        du sehr gut Deutsch sprichst.
+      </div>
+
+      <div class="sentence">16. Das Kind,
+        <select data-answer="das">
+          <option value="">– wählen –</option><option value="dass">dass</option><option value="das">das</option>
+        </select>
+        dort spielt, ist meine Nichte.
+      </div>
+
+      <div class="sentence">17. Es tut mir leid,
+        <select data-answer="dass">
+          <option value="">– wählen –</option><option value="dass">dass</option><option value="das">das</option>
+        </select>
+        ich so spät komme.
+      </div>
+
+      <div class="sentence">18. Das war das Schönste,
+        <select data-answer="das">
+          <option value="">– wählen –</option><option value="dass">dass</option><option value="das">das</option>
+        </select>
+        ich je erlebt habe.
+      </div>
+
+      <div class="sentence">19. Ich habe gehört,
+        <select data-answer="dass">
+          <option value="">– wählen –</option><option value="dass">dass</option><option value="das">das</option>
+        </select>
+        du nach Deutschland ziehen willst.
+      </div>
+
+      <div class="sentence">20. Das ist etwas,
+        <select data-answer="das">
+          <option value="">– wählen –</option><option value="dass">dass</option><option value="das">das</option>
+        </select>
+        man nicht so schnell vergisst.
+      </div>
+    </section>
+
+    <!-- ÜBUNG 2: sein / haben -->
+    <section id="exercise2" class="exercise" data-title="Übung 2: „sein“ oder „haben“ (Präsens)">
+      <div class="info">
+        Wähle die richtige Form von <b>sein</b> oder <b>haben</b>.
+      </div>
+
+      <div class="sentence">1. Ich
+        <select data-answer="bin">
+          <option value="">– wählen –</option><option value="bin">bin</option><option value="habe">habe</option>
+        </select>
+        heute sehr müde.
+      </div>
+
+      <div class="sentence">2. Wir
+        <select data-answer="haben">
+          <option value="">– wählen –</option><option value="sind">sind</option><option value="haben">haben</option>
+        </select>
+        morgen keine Zeit.
+      </div>
+
+      <div class="sentence">3. Meine Eltern
+        <select data-answer="sind">
+          <option value="">– wählen –</option><option value="sind">sind</option><option value="haben">haben</option>
+        </select>
+        schon in Rente.
+      </div>
+
+      <div class="sentence">4. Er
+        <select data-answer="hat">
+          <option value="">– wählen –</option><option value="ist">ist</option><option value="hat">hat</option>
+        </select>
+        morgen Geburtstag.
+      </div>
+
+      <div class="sentence">5. Ihr
+        <select data-answer="seid">
+          <option value="">– wählen –</option><option value="seid">seid</option><option value="habt">habt</option>
+        </select>
+        sehr freundlich.
+      </div>
+
+      <div class="sentence">6. Sie (Plural)
+        <select data-answer="haben">
+          <option value="">– wählen –</option><option value="sind">sind</option><option value="haben">haben</option>
+        </select>
+        viele Freunde in Deutschland.
+      </div>
+
+      <div class="sentence">7. Meine Schwester
+        <select data-answer="ist">
+          <option value="">– wählen –</option><option value="ist">ist</option><option value="hat">hat</option>
+        </select>
+        Krankenschwester von Beruf.
+      </div>
+
+      <div class="sentence">8. Ich
+        <select data-answer="habe">
+          <option value="">– wählen –</option><option value="bin">bin</option><option value="habe">habe</option>
+        </select>
+        heute Nachmittag einen Termin beim Arzt.
+      </div>
+
+      <div class="sentence">9. Das Zimmer
+        <select data-answer="ist">
+          <option value="">– wählen –</option><option value="ist">ist</option><option value="hat">hat</option>
+        </select>
+        sehr klein, aber gemütlich.
+      </div>
+
+      <div class="sentence">10. Wir
+        <select data-answer="sind">
+          <option value="">– wählen –</option><option value="sind">sind</option><option value="haben">haben</option>
+        </select>
+        seit zwei Jahren Nachbarn.
+      </div>
+    </section>
+
+    <!-- ÜBUNG 3: Präsens – Verbformen -->
+    <section id="exercise3" class="exercise" data-title="Übung 3: Präsens – Verbformen">
+      <div class="info">
+        Wähle die richtige Verbform im Präsens.
+      </div>
+
+      <div class="sentence">1. Ich
+        <select data-answer="lerne">
+          <option value="">– wählen –</option><option value="lerne">lerne</option><option value="lernt">lernt</option><option value="lernst">lernst</option>
+        </select>
+        jeden Tag Deutsch.
+      </div>
+
+      <div class="sentence">2. Du
+        <select data-answer="arbeitest">
+          <option value="">– wählen –</option><option value="arbeite">arbeite</option><option value="arbeitet">arbeitet</option><option value="arbeitest">arbeitest</option>
+        </select>
+        in einer Bäckerei.
+      </div>
+
+      <div class="sentence">3. Er
+        <select data-answer="wohnt">
+          <option value="">– wählen –</option><option value="wohne">wohne</option><option value="wohnst">wohnst</option><option value="wohnt">wohnt</option>
+        </select>
+        in Köln.
+      </div>
+
+      <div class="sentence">4. Wir
+        <select data-answer="fahren">
+          <option value="">– wählen –</option><option value="fährt">fährt</option><option value="fahren">fahren</option><option value="fährst">fährst</option>
+        </select>
+        am Wochenende zu unseren Freunden.
+      </div>
+
+      <div class="sentence">5. Ihr
+        <select data-answer="esst">
+          <option value="">– wählen –</option><option value="esse">esse</option><option value="isst">isst</option><option value="esst">esst</option>
+        </select>
+        gern Pizza.
+      </div>
+
+      <div class="sentence">6. Sie (Plural)
+        <select data-answer="kommen">
+          <option value="">– wählen –</option><option value="komme">komme</option><option value="kommst">kommst</option><option value="kommen">kommen</option>
+        </select>
+        aus Polen.
+      </div>
+
+      <div class="sentence">7. Meine Mutter
+        <select data-answer="kocht">
+          <option value="">– wählen –</option><option value="koche">koche</option><option value="kochst">kochst</option><option value="kocht">kocht</option>
+        </select>
+        jeden Tag.
+      </div>
+
+      <div class="sentence">8. Ich
+        <select data-answer="lese">
+          <option value="">– wählen –</option><option value="liest">liest</option><option value="lesen">lesen</option><option value="lese">lese</option>
+        </select>
+        abends ein Buch.
+      </div>
+
+      <div class="sentence">9. Du
+        <select data-answer="gehst">
+          <option value="">– wählen –</option><option value="gehe">gehe</option><option value="geht">geht</option><option value="gehst">gehst</option>
+        </select>
+        oft ins Fitnessstudio.
+      </div>
+
+      <div class="sentence">10. Mein Bruder
+        <select data-answer="spielt">
+          <option value="">– wählen –</option><option value="spiele">spiele</option><option value="spielst">spielst</option><option value="spielt">spielt</option>
+        </select>
+        gern Fußball.
+      </div>
+
+      <div class="sentence">11. Wir
+        <select data-answer="machen">
+          <option value="">– wählen –</option><option value="mache">mache</option><option value="macht">macht</option><option value="machen">machen</option>
+        </select>
+        am Samstag einen Ausflug.
+      </div>
+
+      <div class="sentence">12. Ich
+        <select data-answer="schreibe">
+          <option value="">– wählen –</option><option value="schreibst">schreibst</option><option value="schreibt">schreibt</option><option value="schreibe">schreibe</option>
+        </select>
+        eine E-Mail.
+      </div>
+
+      <div class="sentence">13. Sie (Singular)
+        <select data-answer="fährt">
+          <option value="">– wählen –</option><option value="fahre">fahre</option><option value="fährst">fährst</option><option value="fährt">fährt</option>
+        </select>
+        mit dem Bus zur Arbeit.
+      </div>
+
+      <div class="sentence">14. Ihr
+        <select data-answer="lernt">
+          <option value="">– wählen –</option><option value="lerne">lerne</option><option value="lernt">lernt</option><option value="lernst">lernst</option>
+        </select>
+        zusammen für die Prüfung.
+      </div>
+
+      <div class="sentence">15. Meine Kinder
+        <select data-answer="spielen">
+          <option value="">– wählen –</option><option value="spiele">spiele</option><option value="spielst">spielst</option><option value="spielen">spielen</option>
+        </select>
+        draußen im Garten.
+      </div>
+
+      <div class="sentence">16. Ich
+        <select data-answer="sehe">
+          <option value="">– wählen –</option><option value="siehst">siehst</option><option value="sieht">sieht</option><option value="sehe">sehe</option>
+        </select>
+        abends fern.
+      </div>
+
+      <div class="sentence">17. Du
+        <select data-answer="trinkst">
+          <option value="">– wählen –</option><option value="trinke">trinke</option><option value="trinkst">trinkst</option><option value="trinkt">trinkt</option>
+        </select>
+        morgens Kaffee.
+      </div>
+
+      <div class="sentence">18. Mein Chef
+        <select data-answer="kommt">
+          <option value="">– wählen –</option><option value="komme">komme</option><option value="kommst">kommst</option><option value="kommt">kommt</option>
+        </select>
+        heute später ins Büro.
+      </div>
+
+      <div class="sentence">19. Wir
+        <select data-answer="brauchen">
+          <option value="">– wählen –</option><option value="brauche">brauche</option><option value="brauchst">brauchst</option><option value="brauchen">brauchen</option>
+        </select>
+        mehr Zeit.
+      </div>
+
+      <div class="sentence">20. Sie (Plural)
+        <select data-answer="lesen">
+          <option value="">– wählen –</option><option value="lese">lese</option><option value="liest">liest</option><option value="lesen">lesen</option>
+        </select>
+        viele Bücher.
+      </div>
+    </section>
+
+    <!-- ÜBUNG 4: Perfekt -->
+    <section id="exercise4" class="exercise" data-title="Übung 4: Perfekt (haben/sein)">
+      <div class="info">
+        Wähle das richtige Hilfsverb im Perfekt (<b>haben</b> oder <b>sein</b>) in der passenden Form.
+      </div>
+
+      <div class="sentence">1. Ich
+        <select data-answer="habe">
+          <option value="">– wählen –</option><option value="bin">bin</option><option value="habe">habe</option>
+        </select>
+        gestern lange geschlafen.
+      </div>
+
+      <div class="sentence">2. Wir
+        <select data-answer="haben">
+          <option value="">– wählen –</option><option value="sind">sind</option><option value="haben">haben</option>
+        </select>
+        am Wochenende Freunde besucht.
+      </div>
+
+      <div class="sentence">3. Er
+        <select data-answer="hat">
+          <option value="">– wählen –</option><option value="ist">ist</option><option value="hat">hat</option>
+        </select>
+        einen Kaffee getrunken.
+      </div>
+
+      <div class="sentence">4. Sie
+        <select data-answer="hat">
+          <option value="">– wählen –</option><option value="ist">ist</option><option value="hat">hat</option>
+        </select>
+        ein neues Handy gekauft.
+      </div>
+
+      <div class="sentence">5. Wir
+        <select data-answer="haben">
+          <option value="">– wählen –</option><option value="sind">sind</option><option value="haben">haben</option>
+        </select>
+        einen Film gesehen.
+      </div>
+
+      <div class="sentence">6. Ich
+        <select data-answer="habe">
+          <option value="">– wählen –</option><option value="bin">bin</option><option value="habe">habe</option>
+        </select>
+        Hausaufgaben gemacht.
+      </div>
+
+      <div class="sentence">7. Sie
+        <select data-answer="hat">
+          <option value="">– wählen –</option><option value="ist">ist</option><option value="hat">hat</option>
+        </select>
+        lange gearbeitet.
+      </div>
+
+      <div class="sentence">8. Er
+        <select data-answer="hat">
+          <option value="">– wählen –</option><option value="ist">ist</option><option value="hat">hat</option>
+        </select>
+        das Auto repariert.
+      </div>
+
+      <div class="sentence">9. Wir
+        <select data-answer="haben">
+          <option value="">– wählen –</option><option value="sind">sind</option><option value="haben">haben</option>
+        </select>
+        Deutsch gelernt.
+      </div>
+
+      <div class="sentence">10. Ich
+        <select data-answer="habe">
+          <option value="">– wählen –</option><option value="bin">bin</option><option value="habe">habe</option>
+        </select>
+        Musik gehört.
+      </div>
+
+      <div class="sentence">11. Sie
+        <select data-answer="hat">
+          <option value="">– wählen –</option><option value="ist">ist</option><option value="hat">hat</option>
+        </select>
+        eingekauft.
+      </div>
+
+      <div class="sentence">12. Er
+        <select data-answer="hat">
+          <option value="">– wählen –</option><option value="ist">ist</option><option value="hat">hat</option>
+        </select>
+        seine Mutter angerufen.
+      </div>
+
+      <div class="sentence">13. Wir
+        <select data-answer="haben">
+          <option value="">– wählen –</option><option value="sind">sind</option><option value="haben">haben</option>
+        </select>
+        einen Kuchen gebacken.
+      </div>
+
+      <div class="sentence">14. Ich
+        <select data-answer="habe">
+          <option value="">– wählen –</option><option value="bin">bin</option><option value="habe">habe</option>
+        </select>
+        viel gelacht.
+      </div>
+
+      <div class="sentence">15. Sie
+        <select data-answer="hat">
+          <option value="">– wählen –</option><option value="ist">ist</option><option value="hat">hat</option>
+        </select>
+        das Zimmer aufgeräumt.
+      </div>
+
+      <div class="sentence">16. Er
+        <select data-answer="ist">
+          <option value="">– wählen –</option><option value="ist">ist</option><option value="hat">hat</option>
+        </select>
+        zu spät gekommen.
+      </div>
+
+      <div class="sentence">17. Wir
+        <select data-answer="haben">
+          <option value="">– wählen –</option><option value="sind">sind</option><option value="haben">haben</option>
+        </select>
+        eine Reise gemacht.
+      </div>
+
+      <div class="sentence">18. Ich
+        <select data-answer="habe">
+          <option value="">– wählen –</option><option value="bin">bin</option><option value="habe">habe</option>
+        </select>
+        neue Leute kennengelernt.
+      </div>
+
+      <div class="sentence">19. Sie
+        <select data-answer="hat">
+          <option value="">– wählen –</option><option value="ist">ist</option><option value="hat">hat</option>
+        </select>
+        einen Brief geschrieben.
+      </div>
+
+      <div class="sentence">20. Wir
+        <select data-answer="haben">
+          <option value="">– wählen –</option><option value="sind">sind</option><option value="haben">haben</option>
+        </select>
+        viel Spaß gehabt.
+      </div>
+    </section>
+
+    <!-- ÜBUNG 5: Präpositionen -->
+    <section id="exercise5" class="exercise" data-title="Übung 5: Präpositionen (A2)">
+      <div class="info">
+        Wähle die passende Präposition. Achte auf den Kontext.
+      </div>
+
+      <div class="sentence">1. Ich gehe morgen
+        <select data-answer="zu">
+          <option value="">– wählen –</option><option value="zu">zu</option><option value="nach">nach</option><option value="in">in</option>
+        </select>
+        dem Arzt.
+      </div>
+
+      <div class="sentence">2. Sie arbeitet
+        <select data-answer="bei">
+          <option value="">– wählen –</option><option value="bei">bei</option><option value="in">in</option><option value="zu">zu</option>
+        </select>
+        einer großen Firma.
+      </div>
+
+      <div class="sentence">3. Wir fahren im Sommer
+        <select data-answer="nach">
+          <option value="">– wählen –</option><option value="nach">nach</option><option value="zu">zu</option><option value="auf">auf</option>
+        </select>
+        Italien.
+      </div>
+
+      <div class="sentence">4. Er sitzt
+        <select data-answer="an">
+          <option value="">– wählen –</option><option value="in">in</option><option value="an">an</option><option value="auf">auf</option>
+        </select>
+        dem Schreibtisch.
+      </div>
+
+      <div class="sentence">5. Ich wohne noch
+        <select data-answer="bei">
+          <option value="">– wählen –</option><option value="bei">bei</option><option value="mit">mit</option><option value="zu">zu</option>
+        </select>
+        meinen Eltern.
+      </div>
+
+      <div class="sentence">6. Wir treffen uns
+        <select data-answer="im">
+          <option value="">– wählen –</option><option value="im">im</option><option value="auf">auf</option><option value="an">an</option>
+        </select>
+        Park.
+      </div>
+
+      <div class="sentence">7. Dieses Geschenk ist
+        <select data-answer="für">
+          <option value="">– wählen –</option><option value="für">für</option><option value="von">von</option><option value="ohne">ohne</option>
+        </select>
+        dich.
+      </div>
+
+      <div class="sentence">8. Er ist schon
+        <select data-answer="auf">
+          <option value="">– wählen –</option><option value="auf">auf</option><option value="an">an</option><option value="in">in</option>
+        </select>
+        der Arbeit.
+      </div>
+
+      <div class="sentence">9. Ich trinke Kaffee
+        <select data-answer="mit">
+          <option value="">– wählen –</option><option value="mit">mit</option><option value="ohne">ohne</option><option value="für">für</option>
+        </select>
+        Milch.
+      </div>
+
+      <div class="sentence">10. Wir sprechen später
+        <select data-answer="mit">
+          <option value="">– wählen –</option><option value="mit">mit</option><option value="über">über</option><option value="für">für</option>
+        </select>
+        unserem Lehrer.
+      </div>
+
+      <div class="sentence">11. Sie wartet
+        <select data-answer="auf">
+          <option value="">– wählen –</option><option value="auf">auf</option><option value="an">an</option><option value="bei">bei</option>
+        </select>
+        den Bus.
+      </div>
+
+      <div class="sentence">12. Ich bleibe heute
+        <select data-answer="zu">
+          <option value="">– wählen –</option><option value="zu">zu</option><option value="in">in</option><option value="auf">auf</option>
+        </select>
+        Hause.
+      </div>
+
+      <div class="sentence">13. Wir fahren
+        <select data-answer="in">
+          <option value="">– wählen –</option><option value="in">in</option><option value="auf">auf</option><option value="an">an</option>
+        </select>
+        die Stadt.
+      </div>
+
+      <div class="sentence">14. Er steht
+        <select data-answer="vor">
+          <option value="">– wählen –</option><option value="vor">vor</option><option value="an">an</option><option value="auf">auf</option>
+        </select>
+        der Tür.
+      </div>
+
+      <div class="sentence">15. Wir fahren
+        <select data-answer="in">
+          <option value="">– wählen –</option><option value="in">in</option><option value="auf">auf</option><option value="an">an</option>
+        </select>
+        den Urlaub.
+      </div>
+
+      <div class="sentence">16. Ich gehe heute Abend
+        <select data-answer="zu">
+          <option value="">– wählen –</option><option value="zu">zu</option><option value="nach">nach</option><option value="auf">auf</option>
+        </select>
+        meinen Freunden.
+      </div>
+
+      <div class="sentence">17. Sie sitzt
+        <select data-answer="auf">
+          <option value="">– wählen –</option><option value="auf">auf</option><option value="an">an</option><option value="in">in</option>
+        </select>
+        dem Sofa.
+      </div>
+
+      <div class="sentence">18. Ich bin stolz
+        <select data-answer="auf">
+          <option value="">– wählen –</option><option value="auf">auf</option><option value="für">für</option><option value="von">von</option>
+        </select>
+        dich.
+      </div>
+
+      <div class="sentence">19. Wir sprechen
+        <select data-answer="über">
+          <option value="">– wählen –</option><option value="mit">mit</option><option value="über">über</option><option value="für">für</option>
+        </select>
+        unsere Pläne.
+      </div>
+
+      <div class="sentence">20. Er kommt immer
+        <select data-answer="zu">
+          <option value="">– wählen –</option><option value="zu">zu</option><option value="nach">nach</option><option value="in">in</option>
+        </select>
+        spät.
+      </div>
+    </section>
+
+    <!-- ÜBUNG 6: Relativsätze -->
+    <section id="exercise6" class="exercise" data-title="Übung 6: Relativsätze (der/die/das/den/dem)">
+      <div class="info">
+        Wähle das passende Relativpronomen: <b>der, die, das, den, dem</b>.
+      </div>
+
+      <div class="sentence">1. Das ist der Mann,
+        <select data-answer="der">
+          <option value="">– wählen –</option><option value="der">der</option><option value="den">den</option><option value="dem">dem</option>
+        </select>
+        neben mir wohnt.
+      </div>
+
+      <div class="sentence">2. Ich habe eine Freundin,
+        <select data-answer="die">
+          <option value="">– wählen –</option><option value="der">der</option><option value="die">die</option><option value="das">das</option>
+        </select>
+        in Berlin lebt.
+      </div>
+
+      <div class="sentence">3. Das ist das Auto,
+        <select data-answer="das">
+          <option value="">– wählen –</option><option value="der">der</option><option value="die">die</option><option value="das">das</option>
+        </select>
+        er gekauft hat.
+      </div>
+
+      <div class="sentence">4. Das ist die Frau,
+        <select data-answer="die">
+          <option value="">– wählen –</option><option value="der">der</option><option value="die">die</option><option value="den">den</option>
+        </select>
+        mich immer unterstützt.
+      </div>
+
+      <div class="sentence">5. Das ist der Hund,
+        <select data-answer="der">
+          <option value="">– wählen –</option><option value="der">der</option><option value="den">den</option><option value="dem">dem</option>
+        </select>
+        sehr lieb ist.
+      </div>
+
+      <div class="sentence">6. Das ist das Kind,
+        <select data-answer="das">
+          <option value="">– wählen –</option><option value="der">der</option><option value="die">die</option><option value="das">das</option>
+        </select>
+        im Garten spielt.
+      </div>
+
+      <div class="sentence">7. Ich kenne den Lehrer,
+        <select data-answer="der">
+          <option value="">– wählen –</option><option value="der">der</option><option value="den">den</option><option value="dem">dem</option>
+        </select>
+        sehr freundlich ist.
+      </div>
+
+      <div class="sentence">8. Das ist die Stadt,
+        <select data-answer="die">
+          <option value="">– wählen –</option><option value="der">der</option><option value="die">die</option><option value="das">das</option>
+        </select>
+        sehr schön ist.
+      </div>
+
+      <div class="sentence">9. Das ist das Buch,
+        <select data-answer="das">
+          <option value="">– wählen –</option><option value="der">der</option><option value="die">die</option><option value="das">das</option>
+        </select>
+        ich gerade lese.
+      </div>
+
+      <div class="sentence">10. Ich habe eine Nachbarin,
+        <select data-answer="die">
+          <option value="">– wählen –</option><option value="der">der</option><option value="die">die</option><option value="den">den</option>
+        </select>
+        sehr nett ist.
+      </div>
+
+      <div class="sentence">11. Das ist der Junge,
+        <select data-answer="der">
+          <option value="">– wählen –</option><option value="der">der</option><option value="den">den</option><option value="dem">dem</option>
+        </select>
+        Fußball spielt.
+      </div>
+
+      <div class="sentence">12. Das ist der Bus,
+        <select data-answer="der">
+          <option value="">– wählen –</option><option value="der">der</option><option value="den">den</option><option value="dem">dem</option>
+        </select>
+        immer zu spät kommt.
+      </div>
+
+      <div class="sentence">13. Ich habe den Film gesehen,
+        <select data-answer="den">
+          <option value="">– wählen –</option><option value="der">der</option><option value="den">den</option><option value="dem">dem</option>
+        </select>
+        du empfohlen hast.
+      </div>
+
+      <div class="sentence">14. Das ist die Frau,
+        <select data-answer="die">
+          <option value="">– wählen –</option><option value="die">die</option><option value="der">der</option><option value="den">den</option>
+        </select>
+        Ärztin ist.
+      </div>
+
+      <div class="sentence">15. Das ist der Mann,
+        <select data-answer="der">
+          <option value="">– wählen –</option><option value="der">der</option><option value="den">den</option><option value="dem">dem</option>
+        </select>
+        ein rotes Auto hat.
+      </div>
+
+      <div class="sentence">16. Ich habe eine Wohnung,
+        <select data-answer="die">
+          <option value="">– wählen –</option><option value="die">die</option><option value="der">der</option><option value="den">den</option>
+        </select>
+        sehr klein ist.
+      </div>
+
+      <div class="sentence">17. Das ist das Haus,
+        <select data-answer="in dem">
+          <option value="">– wählen –</option><option value="das">das</option><option value="in dem">in dem</option><option value="dem">dem</option>
+        </select>
+        meine Eltern wohnen.
+      </div>
+
+      <div class="sentence">18. Das ist die Tasche,
+        <select data-answer="die">
+          <option value="">– wählen –</option><option value="die">die</option><option value="der">der</option><option value="den">den</option>
+        </select>
+        mir gehört.
+      </div>
+
+      <div class="sentence">19. Ich kenne die Leute,
+        <select data-answer="die">
+          <option value="">– wählen –</option><option value="die">die</option><option value="denen">denen</option><option value="der">der</option>
+        </select>
+        neben uns wohnen.
+      </div>
+
+      <div class="sentence">20. Das ist die Lehrerin,
+        <select data-answer="die">
+          <option value="">– wählen –</option><option value="die">die</option><option value="der">der</option><option value="den">den</option>
+        </select>
+        uns Deutsch unterrichtet.
+      </div>
+    </section>
+
+    <!-- Steuerung -->
+    <div class="controls">
+      <button type="button" id="checkBtn">Prüfen</button>
+      <button type="button" id="resetBtn" class="secondary">Neu starten</button>
+      <span id="score"></span>
+    </div>
+    <div id="message"></div>
+  </div>
+
+  <script>
+    let learnerName = "";
+
+    const nameInput = document.getElementById('nameInput');
+    const saveNameBtn = document.getElementById('saveNameBtn');
+    const nameStatus = document.getElementById('nameStatus');
+
+    saveNameBtn.addEventListener('click', () => {
+      const value = nameInput.value.trim();
+      if (value) {
+        learnerName = value;
+        nameStatus.textContent = `Hallo, ${learnerName}! 😊`;
+      } else {
+        learnerName = "";
+        nameStatus.textContent = "Bitte gib deinen Namen ein.";
+      }
+    });
+
+    // Menü / Übungen
+    const menuButtons = document.querySelectorAll('.menu button');
+    const exercises = document.querySelectorAll('.exercise');
+    const titleSpan = document.getElementById('exerciseTitle');
+    const scoreSpan = document.getElementById('score');
+    const messageSpan = document.getElementById('message');
+
+    menuButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        menuButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const targetId = btn.getAttribute('data-target');
+        exercises.forEach(ex => {
+          ex.classList.toggle('active', ex.id === targetId);
+        });
+
+        const activeExercise = document.querySelector('.exercise.active');
+        titleSpan.textContent = activeExercise.getAttribute('data-title') || '';
+
+        resetActiveExercise();
+      });
+    });
+
+    // Prüfen
+    document.getElementById('checkBtn').addEventListener('click', () => {
+      const active = document.querySelector('.exercise.active');
+      const sentences = active.querySelectorAll('.sentence');
+      let correct = 0;
+      const total = sentences.length;
+
+      sentences.forEach(div => {
+        div.classList.remove('correct', 'wrong');
+        const select = div.querySelector('select');
+        if (!select) return;
+        const expected = select.getAttribute('data-answer');
+        const value = select.value;
+
+        if (value === expected) {
+          correct++;
+          if (value !== '') div.classList.add('correct');
+        } else if (value !== '') {
+          div.classList.add('wrong');
+        }
+      });
+
+      const percent = Math.round((correct / total) * 100);
+      scoreSpan.textContent = `Ergebnis: ${correct} von ${total} (${percent} %)`;
+
+      // Persönliche, aufmunternde Nachricht
+      let prefix = learnerName ? learnerName + ", " : "";
+      let msg = "";
+      if (percent >= 90) {
+        msg = `${prefix}super gemacht! Du bist richtig stark im Deutschlernen. 👏`;
+      } else if (percent >= 60) {
+        msg = `${prefix}gut gemacht! Weiter so, mit etwas Übung wirst du noch sicherer. 💪`;
+      } else {
+        msg = `${prefix}gib nicht auf! Jede Übung bringt dich weiter. Versuch es noch einmal. 🌱`;
+      }
+      messageSpan.textContent = msg;
+    });
+
+    // Neu starten (nur aktuelle Übung)
+    function resetActiveExercise() {
+      const active = document.querySelector('.exercise.active');
+      const sentences = active.querySelectorAll('.sentence');
+
+      sentences.forEach(div => {
+        div.classList.remove('correct', 'wrong');
+        const select = div.querySelector('select');
+        if (select) select.value = '';
+      });
+
+      scoreSpan.textContent = '';
+      messageSpan.textContent = '';
+    }
+
+    document.getElementById('resetBtn').addEventListener('click', resetActiveExercise);
+  </script>
+</body>
+</html>
